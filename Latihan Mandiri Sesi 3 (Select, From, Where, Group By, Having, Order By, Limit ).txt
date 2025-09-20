@@ -1,0 +1,97 @@
+--tampilkan nama karyawan yg firstnya di awali huruf A
+select *
+from poised-sunrise-470412-q7.LIVESESSION.employees
+where first_name like 'A%'
+;
+
+--tampilkan last name di awali huruf K dan di akhiri huruf o
+select *
+from poised-sunrise-470412-q7.LIVESESSION.employees
+where last_name like 'K%o'
+;
+
+--tampilkan karyawan yg dihire pada tahun 1995, cara 1
+select *
+from poised-sunrise-470412-q7.LIVESESSION.employees
+where hire_date between '1995-01-01' and '1995-12-31'
+;
+
+--tampilkan karyawan yg dihire pada tahun 1995, cara 2
+select *
+from poised-sunrise-470412-q7.LIVESESSION.employees
+where extract(year from hire_date)=1995
+;
+
+--tampilkan karyawan yg dihire pada bulan 1
+select *
+from poised-sunrise-470412-q7.LIVESESSION.employees
+where extract(month from hire_date)=1
+;
+
+--data karyawan yg dihire thn 1995 dan first name di awali huruf A
+select *
+from poised-sunrise-470412-q7.LIVESESSION.employees
+where extract(year from hire_date)=1995 and first_name like 'A%'
+;
+
+--tampilkan data tanggungan yang first namenya di awali huruf S dan relasinya Child
+select *
+from poised-sunrise-470412-q7.LIVESESSION.dependents
+where first_name like 'S%' and relationship like 'Child'
+;
+
+--rerata gaji berdasarkan departemen
+select department_id, avg(salary) as rerata_gaji
+from poised-sunrise-470412-q7.LIVESESSION.employees
+group by department_id
+;
+
+--berapa jumlah karyawan berdasarkan first name
+select 
+first_name,
+count(employee_id) as total_karyawan
+from  poised-sunrise-470412-q7.LIVESESSION.employees
+group by first_name
+;
+
+--departemen id yg rerata gajinya paling tinggi dan tampilkan jumlah karyawannya
+select department_id, avg(salary) as rerata_gaji, count(employee_id)
+from poised-sunrise-470412-q7.LIVESESSION.employees
+group by department_id
+order by rerata_gaji desc
+limit 1
+;
+
+--total gaji, rerata gaji, jumlah karyawan untuk setiap departemen
+--hanya untuk karyawan yg namanya berawalan huruf A atau J
+--data diurutkan berdasarkan jumlah karyawan
+select department_id, 
+sum(salary) as total_gaji,
+avg(salary) as rerata_gaji,
+count(employee_id) as jumlah_karyawan
+from poised-sunrise-470412-q7.LIVESESSION.employees
+where first_name like 'A%' or first_name like 'J%'
+group by department_id
+order by jumlah_karyawan desc
+;
+
+--tampilkan departemen yg rerata gaji lebih dari 9000
+select department_id, avg(salary) as rerata_gaji
+from poised-sunrise-470412-q7.LIVESESSION.employees
+group by department_id
+having rerata_gaji > 9000
+order by rerata_gaji desc
+;
+
+--tampilkan departemen id yg jmlh karyawannya lebih dari 3, urutkan dari jumlah karyawan terbanyak
+select department_id, count(employee_id) as total_karyawan
+from poised-sunrise-470412-q7.LIVESESSION.employees
+group by department_id
+having total_karyawan > 3
+order by total_karyawan desc;
+
+--distinct untuk mengambil data unik yg ada di database, jd tidak akan berulang kali data yg ditampilkannya, contoh ada bebrp first_name yg sama, jika menggunakan distinct maka nama yg muncul hanya 1 kali aja
+select distinct first_name
+from poised-sunrise-470412-q7.LIVESESSION.employees
+order by first_name asc
+;

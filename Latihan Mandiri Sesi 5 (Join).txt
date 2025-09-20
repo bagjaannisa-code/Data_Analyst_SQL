@@ -1,0 +1,177 @@
+--inner join = join. di kedua tabel hrs ada informasinya gk ada yg null
+--inner join, nama tabel, on key (yg menghubungkan 2 tabel)
+select 
+first_name,
+last_name,
+department_name
+from poised-sunrise-470412-q7.LIVESESSION.employees as e
+inner join poised-sunrise-470412-q7.LIVESESSION.departments as d
+on e.department_id=d.department_id;
+
+--kalau ada fungsi where
+select 
+first_name,
+last_name,
+department_name
+from poised-sunrise-470412-q7.LIVESESSION.employees as e
+inner join poised-sunrise-470412-q7.LIVESESSION.departments as d
+on e.department_id=d.department_id
+where first_name like 'A%';
+
+--left join : semua informasi di tabel sebelah kiri diambil semuanya sedangkan tabel sebelah kanan hanya di ambil informasi key-nya saja, dan sebaliknya. key : yg menghubungkan kedua tabel, kolom yg sama seperti department id di tabel employees dan departments
+
+select
+d.first_name as dependent_first_name,
+d.last_name as dependent_last_name,
+e.first_name as employee_first_name,
+e.last_name as employee_last_name
+from poised-sunrise-470412-q7.LIVESESSION.employees as e
+left join poised-sunrise-470412-q7.LIVESESSION.dependents as d
+on e.employee_id=d.employee_id
+;
+
+--right join
+select
+d.first_name as dependent_first_name,
+d.last_name as dependent_last_name,
+e.first_name as employee_first_name,
+e.last_name as employee_last_name
+from poised-sunrise-470412-q7.LIVESESSION.dependents as d
+right join poised-sunrise-470412-q7.LIVESESSION.employees as e
+on d.employee_id=e.employee_id
+;
+
+--full outer join
+create or replace table poised-sunrise-470412-q7.LIVESESSION.contoh_1 as
+select 1 as angka, 'A' as nama union all
+select 2, 'B' union all
+select 3, 'C';
+
+create or replace table poised-sunrise-470412-q7.LIVESESSION.contoh_2 as
+select 1 as angka, 'Ana' as nama_lengkap union all
+select 2 ,'Bian' union all
+select 4 , 'Dewi';
+
+select
+c1.angka,
+nama,
+nama_lengkap
+from poised-sunrise-470412-q7.LIVESESSION.contoh_1 as c1 
+full outer join poised-sunrise-470412-q7.LIVESESSION.contoh_2 as c2 on c1.angka=c2.angka;
+
+--cross join
+create or replace table poised-sunrise-470412-q7.LIVESESSION.contoh_3 as
+select 1 as angka union all
+select 2 union all
+select 3;
+
+create or replace table poised-sunrise-470412-q7.LIVESESSION.contoh_4 as
+select 'a' as huruf union all
+select 'b' union all
+select 'c';
+
+select
+angka,
+huruf
+from poised-sunrise-470412-q7.LIVESESSION.contoh_3 as c3
+cross join poised-sunrise-470412-q7.LIVESESSION.contoh_4 as c4;
+
+-- department name, jumlah employee, rerata salary
+select department_name,
+count(employee_id) as jumlah_karyawan,
+avg(salary) as rerata_gaji
+from poised-sunrise-470412-q7.LIVESESSION.employees as e 
+left join poised-sunrise-470412-q7.LIVESESSION.departments as d 
+on e.department_id=d.department_id
+group by department_name
+; 
+
+--tampilkan state province dan jumlah karyawan di setiap state province
+select
+state_province, count(employee_id) as jumlah_karyawan
+from poised-sunrise-470412-q7.LIVESESSION.locations as l
+left join poised-sunrise-470412-q7.LIVESESSION.departments as d on l.location_id=d.location_id
+left join poised-sunrise-470412-q7.LIVESESSION.employees as e on d.department_id=e.department_id
+group by state_province
+; 
+
+--first name employee, job title, dan alamat (street adress) untuk employee yg di hire pada 1990, 1991, 2000
+select
+e.first_name, job_title, street_address
+from
+poised-sunrise-470412-q7.LIVESESSION.jobs as j
+left join poised-sunrise-470412-q7.LIVESESSION.employees as e on j.job_id=e.job_id
+left join poised-sunrise-470412-q7.LIVESESSION.departments as d on e.department_id=d.department_id
+left join poised-sunrise-470412-q7.LIVESESSION.locations as l on d.location_id=l.location_id
+where extract(year from hire_date)in (1990,1991,2000) 
+;
+--jawaban Clara, tabel employees paling awal
+select
+e.first_name, job_title, street_address
+from
+poised-sunrise-470412-q7.LIVESESSION.employees as e
+left join poised-sunrise-470412-q7.LIVESESSION.jobs as j on e.job_id=j.job_id
+left join poised-sunrise-470412-q7.LIVESESSION.departments as d on e.department_id=d.department_id
+left join poised-sunrise-470412-q7.LIVESESSION.locations as l on d.location_id=l.location_id
+where extract(year from hire_date)in (1990,1991,2000) 
+;
+--urutan on key gk ngaruh apapun/gk sensitif
+
+--self join
+--nama employee, dan manajernya
+select
+e.first_name as nama_employee,
+m.first_name as nama_manager
+from poised-sunrise-470412-q7.LIVESESSION.employees as e 
+left join poised-sunrise-470412-q7.LIVESESSION.employees as m on e.manager_id=m.employee_id;
+--di tabel manager nama kolomnya employee id tapi di tabel employee nama kolomnya manager id
+
+--correlated subquery
+--list employee yg gajinya lebih tinggi dari rerata gaji employee di department masing-masing
+select
+employee_id,
+first_name,
+last_name,
+salary,
+department_id
+from poised-sunrise-470412-q7.LIVESESSION.employees as e
+where salary > (
+  select avg(salary)
+  from poised-sunrise-470412-q7.LIVESESSION.employees
+  where department_id=e.department_id
+);
+--where department_id=e.department_id fungsinya kaya group by
+
+--union all berfungsi untuk menambah baris pada tabel untuk kolom yg sama maka dari itu tipe data yg akan digabungkan atau ditambahkan hrs sama
+create or replace table poised-sunrise-470412-q7.LIVESESSION.nama_1 as
+select 'ubi' as nama union all
+select 'wortel' union all
+select 'lobak';
+create or replace table poised-sunrise-470412-q7.LIVESESSION.nama_2 as
+select 'kentang' as nama union all
+select 'cabe' union all
+select 'kol';
+
+select nama
+from poised-sunrise-470412-q7.LIVESESSION.nama_1
+union all
+select nama
+from poised-sunrise-470412-q7.LIVESESSION.nama_2;
+
+--operator exists = in
+-- not exists = not in
+-- exists seperti correlated subquery
+select *
+from poised-sunrise-470412-q7.LIVESESSION.employees
+where employee_id not in (
+  select *
+  from poised-sunrise-470412-q7.LIVESESSION.departments
+);
+
+select *
+from poised-sunrise-470412-q7.LIVESESSION.employees as e
+where not exists (
+  select *
+  from poised-sunrise-470412-q7.LIVESESSION.dependents as d
+  where e.employee_id=d.employee_id
+);

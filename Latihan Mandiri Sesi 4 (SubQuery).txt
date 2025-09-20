@@ -1,0 +1,257 @@
+select current_date();
+
+select current_datetime('Asia/Jakarta');
+
+select date(2019,12,15);
+
+select date_add(date '2025-09-04', interval 10 day);
+
+select date_add(date '2025-09-04', interval 1 month);
+
+select 
+employee_id, 
+hire_date,
+date_add(hire_date, interval 1 year) as workversary
+from poised-sunrise-470412-q7.LIVESESSION.employees
+;
+
+--untuk mengetahui selisih jarak antara dua waktu
+select date_diff(date '2025-09-04', date '1945-08-17', year) as Umur_Indonesia,
+date_diff(date '2025-09-04', date '1945-08-17', day) as Umur_Indonesia_dalam_hari
+;
+
+select 
+employee_id, 
+hire_date, 
+date_diff(date '2025-09-04', hire_date, year) as Masa_Kerja_Karyawan
+from
+poised-sunrise-470412-q7.LIVESESSION.employees
+order by Masa_Kerja_Karyawan desc
+;
+
+select 
+employee_id, 
+hire_date, 
+date_diff(current_date(), hire_date, year) as Masa_Kerja_Karyawan
+from
+poised-sunrise-470412-q7.LIVESESSION.employees
+order by Masa_Kerja_Karyawan desc
+;
+
+select 
+date_sub(current_date(), interval 2 week) as dua_pekan_lalu
+;
+
+--extract tahun, bulan, dan minggu dari hari ini
+select
+extract(year from current_date()) as tahun,
+extract(month from current_date()) as bulan,
+extract(week from current_date()) as minggu
+;
+
+--in adalah klausa tambahan di fungsi where
+select*
+from poised-sunrise-470412-q7.LIVESESSION.employees
+where extract(year from hire_date)=1991 or extract(year from hire_date)=2000
+;
+
+select*
+from poised-sunrise-470412-q7.LIVESESSION.employees
+where extract(year from hire_date)in (1991,1994,2000)
+;
+
+select
+format_date('%B-%d-%Y', current_date()) as contoh1,
+format_date('%b/%d/%y', current_date()) as contoh2
+;
+
+--setiap pelanggan yang belanja di bulan berjalan tiap akhir bulan tsb dia akan memperoleh email di akhir bulan tsb
+--last day untuk semua karyawan dari hire date di tabel employees
+select
+employee_id,
+hire_date,
+last_day(hire_date, month) as eom,
+last_day(hire_date, week) as eow
+from 
+poised-sunrise-470412-q7.LIVESESSION.employees
+;
+
+select
+last_day(current_date(), week) as eow
+;
+
+--parse date
+select 
+parse_date('%A %b %e %Y', 'Thursday Dec 25 2008')
+;
+--2025,09,04,19,56,00 adalah 2025-09-04 19:56:00
+select
+datetime(2025,09,04,19,56,00) as waktu_sekarang,
+datetime_diff(current_datetime('Asia/Jakarta'), datetime '2025-01-01 00:00:00', hour) as selisih,
+datetime_add(current_datetime('Asia/Jakarta'), interval 24 minute)
+;
+
+--contoh ambil tanggal pertama pada thn tertentu
+select
+date_trunc(current_date(), year) as contoh1,
+date_trunc(current_date(), month) as contoh2
+;
+
+
+--mengubah tipe data dari variabel
+--konversi tipe data employee_id dari INT ke string karena NIP tidak ada kebutuhan operasi aritmatika misal menjumlahkan NIP karyawan 1 dengan yang lainnya
+select
+cast(employee_id as string) as employee_id,
+cast(employee_id as float64) as employee_id_float
+from poised-sunrise-470412-q7.LIVESESSION.employees
+;
+
+--subquery
+-- subquery di fungsi where
+-- Karyawan/employee yg tdk memiliki tanggungan/dependent, artinya employee id tdk ada di tabel dependent.
+--step 1 karyawan yg memiliki tanggungan
+select employee_id
+from 
+poised-sunrise-470412-q7.LIVESESSION.dependents
+;
+--step 2 query semua data employee
+select *
+from poised-sunrise-470412-q7.LIVESESSION.employees;
+--step 3 query semua data karyawan yg tdk memiliki tanggungan
+select *
+from 
+poised-sunrise-470412-q7.LIVESESSION.employees
+where employee_id not in (
+                        select employee_id
+                        from poised-sunrise-470412-q7.LIVESESSION.dependents)
+;
+
+--subquery di fungsi from
+--query department id, avg salary untuk masing-masing department
+select department_id
+from(
+select
+department_id,
+avg(salary) as rerata_gaji
+from poised-sunrise-470412-q7.LIVESESSION.employees
+group by department_id) as contoh
+;
+
+--pada query ini, fungsi where bisa menggunakan aggregate. pada query lain tdk bisa karna tdk ada subquery pd fungsi from
+select 
+department_id,
+rerata_gaji
+from(
+select
+department_id,
+avg(salary) as rerata_gaji
+from poised-sunrise-470412-q7.LIVESESSION.employees
+group by department_id) as contoh
+where rerata_gaji > 8000
+;
+
+--list karyawan yang merupakan manajer
+--1 list semua manajer id
+--distinct karna 1 manajer bisa memiliki beberapa karyawan
+select
+distinct manager_id
+from
+poised-sunrise-470412-q7.LIVESESSION.employees
+;
+--2 query informasi semua karyawan
+select *
+from
+poised-sunrise-470412-q7.LIVESESSION.employees
+;
+--3 query semua informasi karyawan yg merupakan manajer
+select *
+from
+poised-sunrise-470412-q7.LIVESESSION.employees
+where employee_id in (
+  select
+distinct manager_id
+from
+poised-sunrise-470412-q7.LIVESESSION.employees
+)
+;
+
+--hitung jmlh tanggungan setiap karyawan yg merupakan manajer
+--employee id, jumlah tanggungan
+select employee_id, count(dependent_id) as jumlah_tanggungan
+from
+poised-sunrise-470412-q7.LIVESESSION.dependents
+where employee_id in (
+  select
+  distinct manager_id
+  from
+  poised-sunrise-470412-q7.LIVESESSION.employees
+)
+group by employee_id
+;
+
+--semua informasi dari semua karyawan yg jmlh tanggungannya lebih dari 0, menggunakan subquery bukan having
+select *
+from (
+  select 
+employee_id,
+  count(dependent_id) as jumlah_tanggungan
+  from poised-sunrise-470412-q7.LIVESESSION.dependents
+  group by employee_id) as tanggungan
+where jumlah_tanggungan > 0
+;
+
+--cara pake having
+select 
+employee_id,
+count(dependent_id) as jumlah_tanggungan
+from poised-sunrise-470412-q7.LIVESESSION.dependents
+group by employee_id
+having jumlah_tanggungan > 0
+;
+
+--CTE (bikin tabel tp tabelnya gak akan masuk ke database)
+--contoh: CTE yg menghitung tanggungan setiap karyawan
+with tanggungan as (
+  select 
+employee_id,
+count(dependent_id) as jumlah_tanggungan
+from poised-sunrise-470412-q7.LIVESESSION.dependents
+group by employee_id
+)
+select *
+from tanggungan
+where jumlah_tanggungan > 0
+;
+--CTE lebih cepat memproses querynya
+
+--CTE yg memuat data employee yg direkrut di thn 1994 aja
+with employee_1994 as (
+select *
+from 
+poised-sunrise-470412-q7.LIVESESSION.employees
+where extract(year from hire_date)=1994
+)
+select employee_id
+from employee_1994
+;
+--CTE yg memuat data karyawan yg dihire thn 1991, 2000, dan gajinya lebih dari 8000 
+with Gaji_Karyawan as (
+select *
+from 
+poised-sunrise-470412-q7.LIVESESSION.employees
+where extract(year from hire_date) in (1991,2000)
+)
+select employee_id
+from Gaji_Karyawan
+where salary > 8000
+;
+--ATAU
+with Gaji_Karyawan as (
+select *
+from 
+poised-sunrise-470412-q7.LIVESESSION.employees
+where extract(year from hire_date) in (1991,2000) and salary > 8000
+)
+select *
+from Gaji_Karyawan
+;
